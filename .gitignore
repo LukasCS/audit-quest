@@ -1,0 +1,7 @@
+out/
+fixtures/
+__pycache__/
+*.pyc
+.env
+*.pem
+*.key

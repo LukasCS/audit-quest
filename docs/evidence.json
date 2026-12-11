@@ -1,0 +1,1133 @@
+{
+  "tool": "Audit Quest",
+  "created": "2026-12-11 (demo)",
+  "sources": [
+    {
+      "kind": "repo",
+      "name": "repo-bad",
+      "files": 9,
+      "git": true
+    },
+    {
+      "kind": "cloud",
+      "name": "cloud-bad.json",
+      "account": "demo-shop-staging",
+      "generated_at": "2026-12-01"
+    }
+  ],
+  "findings": [
+    {
+      "check": "R01",
+      "status": "fail",
+      "summary": "4 possible secret(s) in the current files",
+      "evidence": [
+        {
+          "where": ".env:1",
+          "detail": "hard-coded secret value: sJIx… (24 characters)"
+        },
+        {
+          "where": "app.py:3",
+          "detail": "AWS access key id: AKIA… (20 characters)"
+        },
+        {
+          "where": "client.js:2",
+          "detail": "Slack token: xoxb… (35 characters)"
+        },
+        {
+          "where": "deploy.pem:1",
+          "detail": "private key: ----… (31 characters)"
+        }
+      ]
+    },
+    {
+      "check": "R02",
+      "status": "fail",
+      "summary": "5 possible secret(s) added somewhere in 2 commits",
+      "evidence": [
+        {
+          "where": "commit 3b0341b546d0 .env",
+          "detail": "hard-coded secret value: sJIx… (24 characters)"
+        },
+        {
+          "where": "commit 3b0341b546d0 app.py",
+          "detail": "AWS access key id: AKIA… (20 characters)"
+        },
+        {
+          "where": "commit 3b0341b546d0 client.js",
+          "detail": "Slack token: xoxb… (35 characters)"
+        },
+        {
+          "where": "commit 3b0341b546d0 deploy.pem",
+          "detail": "private key: ----… (31 characters)"
+        },
+        {
+          "where": "commit 6af868a4c0a3 settings.py",
+          "detail": "GitHub token: ghp_… (40 characters)"
+        }
+      ]
+    },
+    {
+      "check": "R03",
+      "status": "fail",
+      "summary": "2 key or .env file(s) are committed",
+      "evidence": [
+        {
+          "where": ".env",
+          "detail": "committed file that usually holds keys or environment secrets"
+        },
+        {
+          "where": "deploy.pem",
+          "detail": "committed file that usually holds keys or environment secrets"
+        }
+      ]
+    },
+    {
+      "check": "R04",
+      "status": "fail",
+      "summary": "No .gitignore at the top of the repository",
+      "evidence": []
+    },
+    {
+      "check": "R05",
+      "status": "fail",
+      "summary": "No SECURITY.md",
+      "evidence": []
+    },
+    {
+      "check": "R06",
+      "status": "fail",
+      "summary": "No CODEOWNERS file",
+      "evidence": []
+    },
+    {
+      "check": "R07",
+      "status": "warn",
+      "summary": "1 CI configuration file(s), none triggered by a push or pull request",
+      "evidence": [
+        {
+          "where": ".github/workflows/deploy.yml",
+          "detail": "runs on: workflow_dispatch"
+        }
+      ]
+    },
+    {
+      "check": "R08",
+      "status": "fail",
+      "summary": "No test files found",
+      "evidence": []
+    },
+    {
+      "check": "R09",
+      "status": "fail",
+      "summary": "No Dependabot or Renovate configuration",
+      "evidence": []
+    },
+    {
+      "check": "R10",
+      "status": "fail",
+      "summary": "1 of 1 manifest(s) have no lock file",
+      "evidence": [
+        {
+          "where": "go.mod",
+          "detail": "no lock file next to it"
+        }
+      ]
+    },
+    {
+      "check": "R11",
+      "status": "warn",
+      "summary": "2 of 2 action reference(s) are not pinned to a commit",
+      "evidence": [
+        {
+          "where": ".github/workflows/deploy.yml:8",
+          "detail": "actions/checkout@v4 is pinned to a tag or branch, which its owner can move"
+        },
+        {
+          "where": ".github/workflows/deploy.yml:9",
+          "detail": "some-owner/deploy-action@main is pinned to a tag or branch, which its owner can move"
+        }
+      ]
+    },
+    {
+      "check": "R12",
+      "status": "fail",
+      "summary": "1 of 1 workflow(s) do not limit their permissions",
+      "evidence": [
+        {
+          "where": ".github/workflows/deploy.yml",
+          "detail": "grants write-all"
+        }
+      ]
+    },
+    {
+      "check": "R13",
+      "status": "fail",
+      "summary": "1 of 1 Dockerfile(s) run as root or use an unpinned base image",
+      "evidence": [
+        {
+          "where": "Dockerfile",
+          "detail": "final user: root (no USER line); unpinned base image: node:latest"
+        }
+      ]
+    },
+    {
+      "check": "R14",
+      "status": "fail",
+      "summary": "TLS checks are switched off in 3 place(s)",
+      "evidence": [
+        {
+          "where": ".github/workflows/deploy.yml:10",
+          "detail": "curl with --insecure"
+        },
+        {
+          "where": "app.py:4",
+          "detail": "requests call with verify=False"
+        },
+        {
+          "where": "client.js:1",
+          "detail": "Node TLS with rejectUnauthorized: false"
+        }
+      ]
+    },
+    {
+      "check": "R15",
+      "status": "fail",
+      "summary": "No license file",
+      "evidence": []
+    },
+    {
+      "check": "R16",
+      "status": "warn",
+      "summary": "0 of 2 commit(s) are signed",
+      "evidence": [
+        {
+          "where": "git log",
+          "detail": "0 of 2 recent commit(s) carry a signature"
+        }
+      ]
+    },
+    {
+      "check": "C01",
+      "status": "fail",
+      "summary": "Root account has no MFA, and it has access keys",
+      "evidence": [
+        {
+          "where": "iam.root",
+          "detail": "mfa: False; access keys: 1"
+        }
+      ]
+    },
+    {
+      "check": "C02",
+      "status": "fail",
+      "summary": "2 of 3 console user(s) have no MFA",
+      "evidence": [
+        {
+          "where": "user diego",
+          "detail": "can sign in to the console without MFA"
+        },
+        {
+          "where": "user old-contractor",
+          "detail": "can sign in to the console without MFA"
+        }
+      ]
+    },
+    {
+      "check": "C03",
+      "status": "fail",
+      "summary": "2 of 3 active access key(s) are older than 90 days",
+      "evidence": [
+        {
+          "where": "user diego key key-diego-1",
+          "detail": "447 days old"
+        },
+        {
+          "where": "user old-contractor key key-oc-1",
+          "detail": "346 days old"
+        }
+      ]
+    },
+    {
+      "check": "C04",
+      "status": "warn",
+      "summary": "2 of 4 user(s) look unused",
+      "evidence": [
+        {
+          "where": "user old-contractor",
+          "detail": "inactive for 274 days"
+        },
+        {
+          "where": "user report-bot",
+          "detail": "has never been active"
+        }
+      ]
+    },
+    {
+      "check": "C05",
+      "status": "fail",
+      "summary": "1 user(s) have administrator rights attached directly",
+      "evidence": [
+        {
+          "where": "user ana",
+          "detail": "is an administrator through group admins"
+        },
+        {
+          "where": "user diego",
+          "detail": "has administrator rights attached directly"
+        },
+        {
+          "where": "user old-contractor",
+          "detail": "is an administrator through group admins"
+        }
+      ]
+    },
+    {
+      "check": "C06",
+      "status": "fail",
+      "summary": "Minimum password length is 8",
+      "evidence": [
+        {
+          "where": "iam.password_policy",
+          "detail": "min_length: 8"
+        }
+      ]
+    },
+    {
+      "check": "C07",
+      "status": "warn",
+      "summary": "An audit trail records, but not every region or without tamper evidence",
+      "evidence": [
+        {
+          "where": "trail staging-trail",
+          "detail": "recording: True; all regions: False; tamper-evident: False"
+        }
+      ]
+    },
+    {
+      "check": "C08",
+      "status": "fail",
+      "summary": "Threat detection is off",
+      "evidence": [
+        {
+          "where": "threat_detection",
+          "detail": "enabled: False; alerts to: nobody"
+        }
+      ]
+    },
+    {
+      "check": "C09",
+      "status": "fail",
+      "summary": "1 of 2 bucket(s) do not block public access",
+      "evidence": [
+        {
+          "where": "bucket staging-assets",
+          "detail": "public access is not blocked"
+        }
+      ]
+    },
+    {
+      "check": "C10",
+      "status": "fail",
+      "summary": "1 of 2 bucket(s) are not encrypted at rest",
+      "evidence": [
+        {
+          "where": "bucket staging-assets",
+          "detail": "no encryption at rest"
+        }
+      ]
+    },
+    {
+      "check": "C11",
+      "status": "fail",
+      "summary": "2 of 2 bucket(s) do not keep old versions",
+      "evidence": [
+        {
+          "where": "bucket staging-assets",
+          "detail": "versioning is off"
+        },
+        {
+          "where": "bucket staging-dumps",
+          "detail": "versioning is off"
+        }
+      ]
+    },
+    {
+      "check": "C12",
+      "status": "fail",
+      "summary": "3 rule(s) open SSH or RDP to the internet",
+      "evidence": [
+        {
+          "where": "firewall fw-everything",
+          "detail": "SSH (port 22) open to 0.0.0.0/0"
+        },
+        {
+          "where": "firewall fw-everything",
+          "detail": "RDP (port 3389) open to 0.0.0.0/0"
+        },
+        {
+          "where": "firewall fw-rdp",
+          "detail": "RDP (port 3389) open to ::/0"
+        }
+      ]
+    },
+    {
+      "check": "C13",
+      "status": "fail",
+      "summary": "1 of 1 database(s) are not encrypted at rest",
+      "evidence": [
+        {
+          "where": "database staging-orders",
+          "detail": "not encrypted at rest"
+        }
+      ]
+    },
+    {
+      "check": "C14",
+      "status": "fail",
+      "summary": "1 of 1 database(s) keep backups for less than 7 days",
+      "evidence": [
+        {
+          "where": "database staging-orders",
+          "detail": "keeps backups for 1 day(s)"
+        }
+      ]
+    },
+    {
+      "check": "C15",
+      "status": "fail",
+      "summary": "1 of 1 database(s) are reachable from the internet",
+      "evidence": [
+        {
+          "where": "database staging-orders",
+          "detail": "reachable from the internet"
+        }
+      ]
+    },
+    {
+      "check": "C16",
+      "status": "fail",
+      "summary": "1 of 1 key(s) do not rotate automatically",
+      "evidence": [
+        {
+          "where": "key key-staging",
+          "detail": "automatic rotation is off"
+        }
+      ]
+    }
+  ],
+  "frameworks": {
+    "SOC 2": {
+      "controls": [
+        {
+          "id": "CC2.3",
+          "name": "Communicates with external parties about matters that affect internal control",
+          "status": "fail",
+          "checks": [
+            {
+              "check": "R05",
+              "title": "Security policy tells people how to report a vulnerability",
+              "status": "fail",
+              "summary": "No SECURITY.md"
+            }
+          ]
+        },
+        {
+          "id": "CC6.1",
+          "name": "Logical access security over software, infrastructure and data, including credentials and encryption at rest",
+          "status": "fail",
+          "checks": [
+            {
+              "check": "R01",
+              "title": "No secrets in the current files",
+              "status": "fail",
+              "summary": "4 possible secret(s) in the current files"
+            },
+            {
+              "check": "R02",
+              "title": "No secrets in the git history",
+              "status": "fail",
+              "summary": "5 possible secret(s) added somewhere in 2 commits"
+            },
+            {
+              "check": "R03",
+              "title": "No key files or .env files committed",
+              "status": "fail",
+              "summary": "2 key or .env file(s) are committed"
+            },
+            {
+              "check": "R04",
+              "title": ".gitignore keeps .env and key files out",
+              "status": "fail",
+              "summary": "No .gitignore at the top of the repository"
+            },
+            {
+              "check": "C01",
+              "title": "The root account has MFA",
+              "status": "fail",
+              "summary": "Root account has no MFA, and it has access keys"
+            },
+            {
+              "check": "C02",
+              "title": "Every user who can sign in to the console has MFA",
+              "status": "fail",
+              "summary": "2 of 3 console user(s) have no MFA"
+            },
+            {
+              "check": "C03",
+              "title": "Access keys are younger than 90 days",
+              "status": "fail",
+              "summary": "2 of 3 active access key(s) are older than 90 days"
+            },
+            {
+              "check": "C06",
+              "title": "The password policy asks for 14 or more characters",
+              "status": "fail",
+              "summary": "Minimum password length is 8"
+            },
+            {
+              "check": "C09",
+              "title": "Storage buckets block public access",
+              "status": "fail",
+              "summary": "1 of 2 bucket(s) do not block public access"
+            },
+            {
+              "check": "C10",
+              "title": "Storage buckets are encrypted at rest",
+              "status": "fail",
+              "summary": "1 of 2 bucket(s) are not encrypted at rest"
+            },
+            {
+              "check": "C13",
+              "title": "Databases are encrypted at rest",
+              "status": "fail",
+              "summary": "1 of 1 database(s) are not encrypted at rest"
+            },
+            {
+              "check": "C16",
+              "title": "Encryption keys rotate automatically",
+              "status": "fail",
+              "summary": "1 of 1 key(s) do not rotate automatically"
+            }
+          ]
+        },
+        {
+          "id": "CC6.2",
+          "name": "Registers, authorizes and removes users and their access",
+          "status": "warn",
+          "checks": [
+            {
+              "check": "C04",
+              "title": "No user has been inactive for more than 90 days",
+              "status": "warn",
+              "summary": "2 of 4 user(s) look unused"
+            }
+          ]
+        },
+        {
+          "id": "CC6.3",
+          "name": "Grants access by role and least privilege",
+          "status": "fail",
+          "checks": [
+            {
+              "check": "R12",
+              "title": "CI workflows limit their token permissions",
+              "status": "fail",
+              "summary": "1 of 1 workflow(s) do not limit their permissions"
+            },
+            {
+              "check": "C05",
+              "title": "Administrator rights go to few people, through groups",
+              "status": "fail",
+              "summary": "1 user(s) have administrator rights attached directly"
+            }
+          ]
+        },
+        {
+          "id": "CC6.6",
+          "name": "Protects the system boundary against threats from outside",
+          "status": "fail",
+          "checks": [
+            {
+              "check": "C09",
+              "title": "Storage buckets block public access",
+              "status": "fail",
+              "summary": "1 of 2 bucket(s) do not block public access"
+            },
+            {
+              "check": "C12",
+              "title": "No firewall rule opens SSH or RDP to the whole internet",
+              "status": "fail",
+              "summary": "3 rule(s) open SSH or RDP to the internet"
+            },
+            {
+              "check": "C15",
+              "title": "Databases are not reachable from the internet",
+              "status": "fail",
+              "summary": "1 of 1 database(s) are reachable from the internet"
+            }
+          ]
+        },
+        {
+          "id": "CC6.7",
+          "name": "Restricts and protects data in transmission",
+          "status": "fail",
+          "checks": [
+            {
+              "check": "R14",
+              "title": "TLS certificate checks are not switched off in code",
+              "status": "fail",
+              "summary": "TLS checks are switched off in 3 place(s)"
+            }
+          ]
+        },
+        {
+          "id": "CC6.8",
+          "name": "Prevents or detects unauthorized or malicious software",
+          "status": "fail",
+          "checks": [
+            {
+              "check": "R13",
+              "title": "Containers run as a non-root user from a pinned image",
+              "status": "fail",
+              "summary": "1 of 1 Dockerfile(s) run as root or use an unpinned base image"
+            }
+          ]
+        },
+        {
+          "id": "CC7.1",
+          "name": "Detects configuration changes and new vulnerabilities",
+          "status": "fail",
+          "checks": [
+            {
+              "check": "R09",
+              "title": "Automatic dependency updates are configured",
+              "status": "fail",
+              "summary": "No Dependabot or Renovate configuration"
+            }
+          ]
+        },
+        {
+          "id": "CC7.2",
+          "name": "Monitors system components for anomalies and security events",
+          "status": "fail",
+          "checks": [
+            {
+              "check": "C07",
+              "title": "An audit trail records activity in every region and is tamper-evident",
+              "status": "warn",
+              "summary": "An audit trail records, but not every region or without tamper evidence"
+            },
+            {
+              "check": "C08",
+              "title": "Threat detection and alerting are on",
+              "status": "fail",
+              "summary": "Threat detection is off"
+            }
+          ]
+        },
+        {
+          "id": "CC8.1",
+          "name": "Authorizes, tests and approves changes before they reach production",
+          "status": "fail",
+          "checks": [
+            {
+              "check": "R06",
+              "title": "CODEOWNERS names who reviews changes",
+              "status": "fail",
+              "summary": "No CODEOWNERS file"
+            },
+            {
+              "check": "R07",
+              "title": "A CI workflow runs on pushes or pull requests",
+              "status": "warn",
+              "summary": "1 CI configuration file(s), none triggered by a push or pull request"
+            },
+            {
+              "check": "R08",
+              "title": "Automated tests exist",
+              "status": "fail",
+              "summary": "No test files found"
+            },
+            {
+              "check": "R10",
+              "title": "Every dependency manifest has a lock file",
+              "status": "fail",
+              "summary": "1 of 1 manifest(s) have no lock file"
+            },
+            {
+              "check": "R16",
+              "title": "Commits are signed",
+              "status": "warn",
+              "summary": "0 of 2 commit(s) are signed"
+            }
+          ]
+        },
+        {
+          "id": "CC9.2",
+          "name": "Assesses and manages risk from vendors and business partners",
+          "status": "warn",
+          "checks": [
+            {
+              "check": "R11",
+              "title": "Third-party CI actions are pinned to a commit",
+              "status": "warn",
+              "summary": "2 of 2 action reference(s) are not pinned to a commit"
+            }
+          ]
+        },
+        {
+          "id": "A1.2",
+          "name": "Backs up data and keeps recovery infrastructure",
+          "status": "fail",
+          "checks": [
+            {
+              "check": "C11",
+              "title": "Storage buckets keep old versions",
+              "status": "fail",
+              "summary": "2 of 2 bucket(s) do not keep old versions"
+            },
+            {
+              "check": "C14",
+              "title": "Databases keep backups for 7 days or more",
+              "status": "fail",
+              "summary": "1 of 1 database(s) keep backups for less than 7 days"
+            }
+          ]
+        }
+      ],
+      "counts": {
+        "pass": 0,
+        "warn": 2,
+        "fail": 10,
+        "no evidence": 0
+      }
+    },
+    "ISO 27001": {
+      "controls": [
+        {
+          "id": "5.15",
+          "name": "Access control",
+          "status": "fail",
+          "checks": [
+            {
+              "check": "C09",
+              "title": "Storage buckets block public access",
+              "status": "fail",
+              "summary": "1 of 2 bucket(s) do not block public access"
+            }
+          ]
+        },
+        {
+          "id": "5.17",
+          "name": "Authentication information",
+          "status": "fail",
+          "checks": [
+            {
+              "check": "R01",
+              "title": "No secrets in the current files",
+              "status": "fail",
+              "summary": "4 possible secret(s) in the current files"
+            },
+            {
+              "check": "R02",
+              "title": "No secrets in the git history",
+              "status": "fail",
+              "summary": "5 possible secret(s) added somewhere in 2 commits"
+            },
+            {
+              "check": "R03",
+              "title": "No key files or .env files committed",
+              "status": "fail",
+              "summary": "2 key or .env file(s) are committed"
+            },
+            {
+              "check": "C03",
+              "title": "Access keys are younger than 90 days",
+              "status": "fail",
+              "summary": "2 of 3 active access key(s) are older than 90 days"
+            },
+            {
+              "check": "C06",
+              "title": "The password policy asks for 14 or more characters",
+              "status": "fail",
+              "summary": "Minimum password length is 8"
+            }
+          ]
+        },
+        {
+          "id": "5.18",
+          "name": "Access rights",
+          "status": "warn",
+          "checks": [
+            {
+              "check": "C04",
+              "title": "No user has been inactive for more than 90 days",
+              "status": "warn",
+              "summary": "2 of 4 user(s) look unused"
+            }
+          ]
+        },
+        {
+          "id": "5.21",
+          "name": "Managing information security in the ICT supply chain",
+          "status": "warn",
+          "checks": [
+            {
+              "check": "R11",
+              "title": "Third-party CI actions are pinned to a commit",
+              "status": "warn",
+              "summary": "2 of 2 action reference(s) are not pinned to a commit"
+            }
+          ]
+        },
+        {
+          "id": "5.24",
+          "name": "Information security incident management planning and preparation",
+          "status": "fail",
+          "checks": [
+            {
+              "check": "R05",
+              "title": "Security policy tells people how to report a vulnerability",
+              "status": "fail",
+              "summary": "No SECURITY.md"
+            }
+          ]
+        },
+        {
+          "id": "5.32",
+          "name": "Intellectual property rights",
+          "status": "fail",
+          "checks": [
+            {
+              "check": "R15",
+              "title": "A license file states the terms of use",
+              "status": "fail",
+              "summary": "No license file"
+            }
+          ]
+        },
+        {
+          "id": "8.2",
+          "name": "Privileged access rights",
+          "status": "fail",
+          "checks": [
+            {
+              "check": "R12",
+              "title": "CI workflows limit their token permissions",
+              "status": "fail",
+              "summary": "1 of 1 workflow(s) do not limit their permissions"
+            },
+            {
+              "check": "R13",
+              "title": "Containers run as a non-root user from a pinned image",
+              "status": "fail",
+              "summary": "1 of 1 Dockerfile(s) run as root or use an unpinned base image"
+            },
+            {
+              "check": "C01",
+              "title": "The root account has MFA",
+              "status": "fail",
+              "summary": "Root account has no MFA, and it has access keys"
+            },
+            {
+              "check": "C05",
+              "title": "Administrator rights go to few people, through groups",
+              "status": "fail",
+              "summary": "1 user(s) have administrator rights attached directly"
+            }
+          ]
+        },
+        {
+          "id": "8.3",
+          "name": "Information access restriction",
+          "status": "fail",
+          "checks": [
+            {
+              "check": "C09",
+              "title": "Storage buckets block public access",
+              "status": "fail",
+              "summary": "1 of 2 bucket(s) do not block public access"
+            },
+            {
+              "check": "C15",
+              "title": "Databases are not reachable from the internet",
+              "status": "fail",
+              "summary": "1 of 1 database(s) are reachable from the internet"
+            }
+          ]
+        },
+        {
+          "id": "8.4",
+          "name": "Access to source code",
+          "status": "fail",
+          "checks": [
+            {
+              "check": "R06",
+              "title": "CODEOWNERS names who reviews changes",
+              "status": "fail",
+              "summary": "No CODEOWNERS file"
+            },
+            {
+              "check": "R16",
+              "title": "Commits are signed",
+              "status": "warn",
+              "summary": "0 of 2 commit(s) are signed"
+            }
+          ]
+        },
+        {
+          "id": "8.5",
+          "name": "Secure authentication",
+          "status": "fail",
+          "checks": [
+            {
+              "check": "C01",
+              "title": "The root account has MFA",
+              "status": "fail",
+              "summary": "Root account has no MFA, and it has access keys"
+            },
+            {
+              "check": "C02",
+              "title": "Every user who can sign in to the console has MFA",
+              "status": "fail",
+              "summary": "2 of 3 console user(s) have no MFA"
+            }
+          ]
+        },
+        {
+          "id": "8.8",
+          "name": "Management of technical vulnerabilities",
+          "status": "fail",
+          "checks": [
+            {
+              "check": "R05",
+              "title": "Security policy tells people how to report a vulnerability",
+              "status": "fail",
+              "summary": "No SECURITY.md"
+            },
+            {
+              "check": "R09",
+              "title": "Automatic dependency updates are configured",
+              "status": "fail",
+              "summary": "No Dependabot or Renovate configuration"
+            }
+          ]
+        },
+        {
+          "id": "8.9",
+          "name": "Configuration management",
+          "status": "fail",
+          "checks": [
+            {
+              "check": "R10",
+              "title": "Every dependency manifest has a lock file",
+              "status": "fail",
+              "summary": "1 of 1 manifest(s) have no lock file"
+            },
+            {
+              "check": "R13",
+              "title": "Containers run as a non-root user from a pinned image",
+              "status": "fail",
+              "summary": "1 of 1 Dockerfile(s) run as root or use an unpinned base image"
+            }
+          ]
+        },
+        {
+          "id": "8.12",
+          "name": "Data leakage prevention",
+          "status": "fail",
+          "checks": [
+            {
+              "check": "R01",
+              "title": "No secrets in the current files",
+              "status": "fail",
+              "summary": "4 possible secret(s) in the current files"
+            },
+            {
+              "check": "R02",
+              "title": "No secrets in the git history",
+              "status": "fail",
+              "summary": "5 possible secret(s) added somewhere in 2 commits"
+            },
+            {
+              "check": "R03",
+              "title": "No key files or .env files committed",
+              "status": "fail",
+              "summary": "2 key or .env file(s) are committed"
+            },
+            {
+              "check": "R04",
+              "title": ".gitignore keeps .env and key files out",
+              "status": "fail",
+              "summary": "No .gitignore at the top of the repository"
+            }
+          ]
+        },
+        {
+          "id": "8.13",
+          "name": "Information backup",
+          "status": "fail",
+          "checks": [
+            {
+              "check": "C11",
+              "title": "Storage buckets keep old versions",
+              "status": "fail",
+              "summary": "2 of 2 bucket(s) do not keep old versions"
+            },
+            {
+              "check": "C14",
+              "title": "Databases keep backups for 7 days or more",
+              "status": "fail",
+              "summary": "1 of 1 database(s) keep backups for less than 7 days"
+            }
+          ]
+        },
+        {
+          "id": "8.15",
+          "name": "Logging",
+          "status": "warn",
+          "checks": [
+            {
+              "check": "C07",
+              "title": "An audit trail records activity in every region and is tamper-evident",
+              "status": "warn",
+              "summary": "An audit trail records, but not every region or without tamper evidence"
+            }
+          ]
+        },
+        {
+          "id": "8.16",
+          "name": "Monitoring activities",
+          "status": "fail",
+          "checks": [
+            {
+              "check": "C08",
+              "title": "Threat detection and alerting are on",
+              "status": "fail",
+              "summary": "Threat detection is off"
+            }
+          ]
+        },
+        {
+          "id": "8.20",
+          "name": "Networks security",
+          "status": "fail",
+          "checks": [
+            {
+              "check": "R14",
+              "title": "TLS certificate checks are not switched off in code",
+              "status": "fail",
+              "summary": "TLS checks are switched off in 3 place(s)"
+            },
+            {
+              "check": "C12",
+              "title": "No firewall rule opens SSH or RDP to the whole internet",
+              "status": "fail",
+              "summary": "3 rule(s) open SSH or RDP to the internet"
+            },
+            {
+              "check": "C15",
+              "title": "Databases are not reachable from the internet",
+              "status": "fail",
+              "summary": "1 of 1 database(s) are reachable from the internet"
+            }
+          ]
+        },
+        {
+          "id": "8.24",
+          "name": "Use of cryptography",
+          "status": "fail",
+          "checks": [
+            {
+              "check": "R14",
+              "title": "TLS certificate checks are not switched off in code",
+              "status": "fail",
+              "summary": "TLS checks are switched off in 3 place(s)"
+            },
+            {
+              "check": "C10",
+              "title": "Storage buckets are encrypted at rest",
+              "status": "fail",
+              "summary": "1 of 2 bucket(s) are not encrypted at rest"
+            },
+            {
+              "check": "C13",
+              "title": "Databases are encrypted at rest",
+              "status": "fail",
+              "summary": "1 of 1 database(s) are not encrypted at rest"
+            },
+            {
+              "check": "C16",
+              "title": "Encryption keys rotate automatically",
+              "status": "fail",
+              "summary": "1 of 1 key(s) do not rotate automatically"
+            }
+          ]
+        },
+        {
+          "id": "8.25",
+          "name": "Secure development life cycle",
+          "status": "fail",
+          "checks": [
+            {
+              "check": "R08",
+              "title": "Automated tests exist",
+              "status": "fail",
+              "summary": "No test files found"
+            },
+            {
+              "check": "R10",
+              "title": "Every dependency manifest has a lock file",
+              "status": "fail",
+              "summary": "1 of 1 manifest(s) have no lock file"
+            }
+          ]
+        },
+        {
+          "id": "8.29",
+          "name": "Security testing in development and acceptance",
+          "status": "fail",
+          "checks": [
+            {
+              "check": "R07",
+              "title": "A CI workflow runs on pushes or pull requests",
+              "status": "warn",
+              "summary": "1 CI configuration file(s), none triggered by a push or pull request"
+            },
+            {
+              "check": "R08",
+              "title": "Automated tests exist",
+              "status": "fail",
+              "summary": "No test files found"
+            }
+          ]
+        },
+        {
+          "id": "8.32",
+          "name": "Change management",
+          "status": "fail",
+          "checks": [
+            {
+              "check": "R06",
+              "title": "CODEOWNERS names who reviews changes",
+              "status": "fail",
+              "summary": "No CODEOWNERS file"
+            },
+            {
+              "check": "R07",
+              "title": "A CI workflow runs on pushes or pull requests",
+              "status": "warn",
+              "summary": "1 CI configuration file(s), none triggered by a push or pull request"
+            }
+          ]
+        }
+      ],
+      "counts": {
+        "pass": 0,
+        "warn": 3,
+        "fail": 18,
+        "no evidence": 0
+      }
+    }
+  }
+}

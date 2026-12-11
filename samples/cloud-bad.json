@@ -1,0 +1,41 @@
+{
+  "provider": "sample",
+  "account": "demo-shop-staging",
+  "generated_at": "2026-12-01",
+  "iam": {
+    "root": { "mfa": false, "access_keys": 1 },
+    "password_policy": { "min_length": 8 },
+    "groups": [
+      { "name": "admins", "policies": ["AdministratorAccess"] },
+      { "name": "developers", "policies": ["PowerUserAccess"] }
+    ],
+    "users": [
+      { "name": "ana", "console": true, "mfa": true, "last_activity": "2026-11-30", "groups": ["admins"], "policies": [],
+        "access_keys": [] },
+      { "name": "diego", "console": true, "mfa": false, "last_activity": "2026-11-25", "groups": ["developers"], "policies": ["AdministratorAccess"],
+        "access_keys": [{ "id": "key-diego-1", "created": "2025-09-10", "active": true }] },
+      { "name": "old-contractor", "console": true, "mfa": false, "last_activity": "2026-03-02", "groups": ["admins"], "policies": [],
+        "access_keys": [{ "id": "key-oc-1", "created": "2025-12-20", "active": true }] },
+      { "name": "report-bot", "console": false, "mfa": false, "last_activity": null, "groups": [], "policies": ["ReadOnlyAccess"],
+        "access_keys": [{ "id": "key-rb-1", "created": "2026-11-20", "active": true }] }
+    ]
+  },
+  "audit_trail": [
+    { "name": "staging-trail", "logging": true, "multi_region": false, "log_validation": false }
+  ],
+  "threat_detection": { "enabled": false },
+  "buckets": [
+    { "name": "staging-assets", "block_public_access": false, "encryption": null, "versioning": false },
+    { "name": "staging-dumps", "block_public_access": true, "encryption": "aes256", "versioning": false }
+  ],
+  "firewall_rules": [
+    { "id": "fw-everything", "ingress": [{ "from_port": 0, "to_port": 65535, "source": "0.0.0.0/0" }] },
+    { "id": "fw-rdp", "ingress": [{ "port": 3389, "source": "::/0" }] }
+  ],
+  "databases": [
+    { "name": "staging-orders", "encrypted": false, "backup_retention_days": 1, "public": true }
+  ],
+  "keys": [
+    { "id": "key-staging", "rotation": false }
+  ]
+}

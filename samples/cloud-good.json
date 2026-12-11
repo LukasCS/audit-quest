@@ -1,0 +1,46 @@
+{
+  "provider": "sample",
+  "account": "demo-shop-prod",
+  "generated_at": "2026-12-01",
+  "iam": {
+    "root": { "mfa": true, "access_keys": 0 },
+    "password_policy": { "min_length": 16 },
+    "groups": [
+      { "name": "admins", "policies": ["AdministratorAccess"] },
+      { "name": "developers", "policies": ["PowerUserAccess"] },
+      { "name": "readers", "policies": ["ReadOnlyAccess"] }
+    ],
+    "users": [
+      { "name": "ana", "console": true, "mfa": true, "last_activity": "2026-11-30", "groups": ["admins"], "policies": [],
+        "access_keys": [] },
+      { "name": "bruno", "console": true, "mfa": true, "last_activity": "2026-11-29", "groups": ["developers"], "policies": [],
+        "access_keys": [{ "id": "key-bruno-1", "created": "2026-10-15", "active": true }] },
+      { "name": "ci-deployer", "console": false, "mfa": false, "last_activity": "2026-12-01", "groups": [], "policies": ["DeployOnly"],
+        "access_keys": [{ "id": "key-ci-3", "created": "2026-11-02", "active": true }, { "id": "key-ci-2", "created": "2026-06-01", "active": false }] },
+      { "name": "carla", "console": true, "mfa": true, "last_activity": "2026-11-20", "groups": ["readers"], "policies": [],
+        "access_keys": [] }
+    ]
+  },
+  "audit_trail": [
+    { "name": "org-trail", "logging": true, "multi_region": true, "log_validation": true }
+  ],
+  "threat_detection": { "enabled": true, "alerts_to": "security on-call rota" },
+  "buckets": [
+    { "name": "shop-assets", "block_public_access": true, "encryption": "kms", "versioning": true },
+    { "name": "shop-backups", "block_public_access": true, "encryption": "kms", "versioning": true },
+    { "name": "shop-logs", "block_public_access": true, "encryption": "aes256", "versioning": true }
+  ],
+  "firewall_rules": [
+    { "id": "fw-web", "ingress": [{ "port": 443, "source": "0.0.0.0/0" }, { "port": 80, "source": "0.0.0.0/0" }] },
+    { "id": "fw-admin", "ingress": [{ "port": 22, "source": "10.20.0.0/16" }] },
+    { "id": "fw-db", "ingress": [{ "port": 5432, "source": "10.20.1.0/24" }] }
+  ],
+  "databases": [
+    { "name": "orders", "encrypted": true, "backup_retention_days": 14, "public": false },
+    { "name": "analytics", "encrypted": true, "backup_retention_days": 7, "public": false }
+  ],
+  "keys": [
+    { "id": "key-data", "rotation": true },
+    { "id": "key-backups", "rotation": true }
+  ]
+}
