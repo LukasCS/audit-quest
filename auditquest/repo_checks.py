@@ -10,6 +10,7 @@ from .secrets import scan_line
 
 SKIP_DIRS = {".git", "node_modules", "vendor", "dist", "build", ".venv", "venv", "__pycache__", ".tox", "target"}
 MAX_BYTES = 1_000_000
+IGNORE = "auditquest:ignore"
 KEY_FILE = re.compile(r"(^|/)(\.env(\.[\w-]+)?|id_rsa|id_dsa|id_ecdsa|id_ed25519|[^/]+\.pem|[^/]+\.key|[^/]+\.p12|[^/]+\.pfx|credentials\.json)$")
 ENV_OK = re.compile(r"\.env\.(example|sample|template|dist)$")
 
@@ -75,8 +76,17 @@ class Repo:
         return [f for f in self.files if re.match(r"\.github/workflows/[^/]+\.ya?ml$", f)]
 
 
+def _note_skipped(f, skipped):
+    """Lines marked auditquest:ignore are not checked, but they are listed, so a reviewer sees them."""
+    for where in skipped:
+        f.add(where, "matches, but not counted: the line is marked auditquest:ignore")
+    if skipped:
+        f.summary += f" ({len(skipped)} marked line(s) not counted)"
+
+
 def r01_secrets_now(repo):
     f = Finding("R01", PASS, "")
+    skipped = []
     for rel in repo.files:
         if ENV_OK.search(rel):
             continue
@@ -84,10 +94,16 @@ def r01_secrets_now(repo):
         if t is None:
             continue
         for n, line in enumerate(t.splitlines(), 1):
+            if IGNORE in line:
+                if scan_line(line):
+                    skipped.append(f"{rel}:{n}")
+                continue
             for kind, shown in scan_line(line):
                 f.add(f"{rel}:{n}", f"{kind}: {shown}")
     f.status = FAIL if f.evidence else PASS
-    f.summary = f"{len(f.evidence)} possible secret(s) in the current files" if f.evidence else f"No secret patterns in {len(repo.files)} files"
+    found = len(f.evidence)
+    f.summary = f"{found} possible secret(s) in the current files" if found else f"No secret patterns in {len(repo.files)} files"
+    _note_skipped(f, skipped)
     return f
 
 
@@ -314,12 +330,12 @@ def r13_containers(repo):
 
 
 TLS_OFF = [
-    (re.compile(r"verify\s*=\s*False"), "requests call with verify=False"),
-    (re.compile(r"rejectUnauthorized\s*:\s*false"), "Node TLS with rejectUnauthorized: false"),
-    (re.compile(r"NODE_TLS_REJECT_UNAUTHORIZED\s*=\s*['\"]?0"), "NODE_TLS_REJECT_UNAUTHORIZED=0"),
-    (re.compile(r"InsecureSkipVerify\s*:\s*true"), "Go TLS with InsecureSkipVerify: true"),
-    (re.compile(r"ssl\._create_unverified_context|CERT_NONE"), "Python TLS without certificate checks"),
-    (re.compile(r"\bcurl\b[^\n]*\s(-k|--insecure)\b"), "curl with --insecure"),
+    (re.compile(r"verify\s*=\s*False"), "requests call with verify=False"),  # auditquest:ignore
+    (re.compile(r"rejectUnauthorized\s*:\s*false"), "Node TLS with rejectUnauthorized: false"),  # auditquest:ignore
+    (re.compile(r"NODE_TLS_REJECT_UNAUTHORIZED\s*=\s*['\"]?0"), "NODE_TLS_REJECT_UNAUTHORIZED=0"),  # auditquest:ignore
+    (re.compile(r"InsecureSkipVerify\s*:\s*true"), "Go TLS with InsecureSkipVerify: true"),  # auditquest:ignore
+    (re.compile(r"ssl\._create_unverified_context|CERT_NONE"), "Python TLS without certificate checks"),  # auditquest:ignore
+    (re.compile(r"\bcurl\b[^\n]*\s(-k|--insecure)\b"), "curl with --insecure"),  # auditquest:ignore
 ]
 CODE_EXT = re.compile(r"\.(py|js|mjs|cjs|ts|tsx|jsx|go|rb|java|kt|cs|php|sh|ya?ml|tf|ex|exs|rs)$|(^|/)Dockerfile")
 
@@ -327,6 +343,7 @@ CODE_EXT = re.compile(r"\.(py|js|mjs|cjs|ts|tsx|jsx|go|rb|java|kt|cs|php|sh|ya?m
 def r14_tls(repo):
     f = Finding("R14", PASS, "")
     scanned = 0
+    skipped = []
     for rel in repo.files:
         if not CODE_EXT.search(rel):
             continue
@@ -335,11 +352,17 @@ def r14_tls(repo):
             continue
         scanned += 1
         for n, line in enumerate(t.splitlines(), 1):
+            if IGNORE in line:
+                if any(rx.search(line) for rx, _ in TLS_OFF):
+                    skipped.append(f"{rel}:{n}")
+                continue
             for rx, what in TLS_OFF:
                 if rx.search(line):
                     f.add(f"{rel}:{n}", what)
     f.status = FAIL if f.evidence else PASS
-    f.summary = f"TLS checks are switched off in {len(f.evidence)} place(s)" if f.evidence else f"No switched-off TLS checks in {scanned} code file(s)"
+    found = len(f.evidence)
+    f.summary = f"TLS checks are switched off in {found} place(s)" if found else f"No switched-off TLS checks in {scanned} code file(s)"
+    _note_skipped(f, skipped)
     return f
 
 

@@ -79,15 +79,15 @@ def bad(root):
     git(root, "commit", "-q", "-m", "first version")
     # The token is removed again, so only the history still has it.
     write(root, "settings.py", "import os\nGITHUB_TOKEN = os.environ['GITHUB_TOKEN']\n")
-    write(root, "app.py", f'import requests\n\nAWS_KEY = "{FAKE["aws"]}"\nrequests.get("https://example.invalid", verify=False)\n')
-    write(root, "client.js", f"const opts = {{ rejectUnauthorized: false }};\nconst slack = '{FAKE['slack']}';\n")
+    write(root, "app.py", f'import requests\n\nAWS_KEY = "{FAKE["aws"]}"\nrequests.get("https://example.invalid", verify=False)\n')  # auditquest:ignore
+    write(root, "client.js", f"const opts = {{ rejectUnauthorized: false }};\nconst slack = '{FAKE['slack']}';\n")  # auditquest:ignore
     write(root, ".env", f'DB_PASSWORD="{FAKE["password"]}"\n')
     write(root, "deploy.pem", "-----BEGIN " + "RSA PRIVATE KEY-----\nnot a real key\n-----END RSA PRIVATE KEY-----\n")
     write(root, "go.mod", "module example.invalid/bad\n\ngo 1.22\n\nrequire github.com/gorilla/mux v1.8.1\n")
     write(root, "Dockerfile", "FROM node:latest\nCOPY . .\nCMD [\"node\", \"client.js\"]\n")
     write(root, ".github/workflows/deploy.yml",
           "name: deploy\non: workflow_dispatch\npermissions: write-all\njobs:\n  deploy:\n    runs-on: ubuntu-latest\n"
-          "    steps:\n      - uses: actions/checkout@v4\n      - uses: some-owner/deploy-action@main\n      - run: curl -k https://example.invalid/hook\n")
+          "    steps:\n      - uses: actions/checkout@v4\n      - uses: some-owner/deploy-action@main\n      - run: curl -k https://example.invalid/hook\n")  # auditquest:ignore
     git(root, "add", "-A")
     git(root, "commit", "-q", "-m", "more code")
 

@@ -88,6 +88,15 @@ class RepoChecks(Fixtures):
         self.assertIn("node:latest", docker.evidence[0].detail)
         self.assertIn("root", docker.evidence[0].detail)
 
+    def test_ignore_marker_is_listed_but_not_counted(self):
+        with tempfile.TemporaryDirectory() as d:
+            off = "requests.get(url, verify" + "=False)"
+            write(os.path.join(d, "a.py"), off + "  # auditquest" + ":ignore\n" + off + "\n")
+            tls = next(f for f in scan_repo(d)[0] if f.check == "R14")
+            self.assertEqual(tls.status, FAIL)
+            self.assertEqual(tls.summary, "TLS checks are switched off in 1 place(s) (1 marked line(s) not counted)")
+            self.assertEqual([e.where for e in tls.evidence], ["a.py:2", "a.py:1"])
+
     def test_folder_without_git(self):
         with tempfile.TemporaryDirectory() as d:
             write(os.path.join(d, "LICENSE"), "MIT\n")

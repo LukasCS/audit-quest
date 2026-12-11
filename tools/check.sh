@@ -41,5 +41,7 @@ ok "no fixture secret appears in the reports"
 python3 -m auditquest --repo . --name audit-quest --out "$TMP/self" --stamp fixed > "$TMP/self.txt"
 self=$(python3 -c "import json; d=json.load(open('$TMP/self/evidence.json')); s={f['check']:f['status'] for f in d['findings']}; print(s['R01'], s['R02'], s['R03'])")
 [ "$self" = "pass pass pass" ] && ok "this repository: no secrets in files or history, no key files" || fail "self scan: $self"
+grep -q "  FAIL" "$TMP/self.txt" && fail "this repository fails a check: $(grep '  FAIL' "$TMP/self.txt")"
+ok "this repository: no failed check ($(head -2 "$TMP/self.txt" | tr '\n' ' '))"
 
 echo "all $pass checks passed"
