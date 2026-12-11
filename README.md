@@ -81,7 +81,7 @@ no network; its only script is the status filter on the control tables.
 
 ## Measured
 
-Run on the build machine (Linux, Python 3.13.18, git 2.43.0).
+Run on 2026-12-11 in the `python:3.12` Docker image on a Windows laptop.
 
 `tools/check.sh` builds two small test repositories with `tools/make_fixtures.py`
 (`repo-good` follows every repository check, `repo-bad` breaks every one; its
@@ -89,14 +89,14 @@ made-up credentials are generated at run time, so none is stored in this
 project) and checks the results:
 
 ```
-ok   unit tests: Ran 24 tests in 0.111s
+ok   unit tests: Ran 24 tests in 0.098s
 ok   bad repository and bad cloud file: exit code 2 with 27 failed checks
 ok   bad scan: no control passes
 ok   good repository and good cloud file: 31 of 32 checks pass, R16 (signed commits) warns
 ok   demo page in docs/ matches a fresh scan
 ok   no fixture secret appears in the reports
 ok   this repository: no secrets in files or history, no key files
-ok   this repository: no failed check (SOC 2: 5 pass, 2 warning, 0 fail, 5 no evidence ISO 27001: 11 pass, 2 warning, 0 fail, 8 no evidence )
+ok   this repository: no failed check (SOC 2: 6 pass, 1 warning, 0 fail, 5 no evidence ISO 27001: 12 pass, 1 warning, 0 fail, 8 no evidence )
 all 8 checks passed
 ```
 
@@ -104,16 +104,18 @@ On the bad repository plus `samples/cloud-bad.json`: SOC 2 shows 0 pass, 2
 warning and 10 fail; ISO 27001 shows 0 pass, 3 warning and 18 fail. R02 finds a
 GitHub token that was committed and then deleted, which R01 no longer sees.
 
-On this repository itself, the two warnings are R11 (the workflow uses
-`actions/checkout@v4` and `actions/setup-python@v5` by tag, because I could not
-look up their commit hashes from the build machine) and R16 (commits are not
-signed).
+On this repository itself, the one warning is R16 (commits are not signed). The
+workflow's actions are pinned to commit hashes, so R11 passes.
 
-The whole `tools/check.sh` run took 0.65 to 0.66 seconds in 3 runs.
+## See it run
 
-Not measured: the report page was not opened in a real browser. Its filter
-script was run once in jsdom (12 SOC 2 rows; unticking "fail" left 2 visible),
-and that run is not part of `tools/check.sh`. The CI workflow has not run yet.
+`python tools/see_it_run.py` (needs Docker, Playwright and Chrome) runs `tools/check.sh` in the `python:3.12`
+image, then opens the demo report in Chrome: 12 SOC 2 rows and 21 ISO 27001 rows, no passing control in the bad
+scan, unticking "fail" hides exactly the 10 failing SOC 2 rows, no secret on the page, no script errors. On
+2026-12-11 on a Windows laptop: 9 of 9. It also runs on every push in GitHub Actions, which then publishes the
+demo report. `python tools/see_it_run.py https://lukascs.github.io/audit-quest/` checks the published page.
+
+![The demo report](docs/report.png)
 
 ## Files
 
